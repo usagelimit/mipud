@@ -1,0 +1,1 @@
+First Windows x64 preview. Choose the per-user installer or portable ZIP. Both are unsigned. Includes a station example, geometry validation, OBJ export and experimental Luau generation. No game runtime or editor yet. See README for commands and limitations.
