@@ -80,3 +80,48 @@ with TemporaryDirectory() as tmp:
     assert run("ascii",base)==run("demo","tower")
     assert "Already exists" in run("new",base,ok=False)
     assert run("ascii",base.with_suffix(".mip"))==run("demo","tower")
+
+import struct
+import json
+with TemporaryDirectory() as tmp:
+    root=Path(tmp)
+    model=root/"watchtower.mip"
+    run("new",model)
+    assert model.read_text()==Path("watchtower.mip").read_text()
+    count=int(run("check",model).split()[-2])
+    assert count>100000
+    one,two=root/"one.glb",root/"two.glb"
+    run("glb",model,one)
+    run("glb",model,two)
+    data=one.read_bytes()
+    assert data==two.read_bytes()
+    magic,ver,length,chunk,kind=struct.unpack_from("<4sIII4s",data)
+    assert (magic,ver,length,kind)==(b"glTF",2,len(data),b"JSON")
+    doc=json.loads(data[20:20+chunk])
+    assert {"Gate","Gallery","Banners","Pennant","Ivy"} <= {n["name"] for n in doc["nodes"]}
+    assert sum(i["count"] for i in doc["accessors"][2::3])==count*3
+    for verts,idx in zip(doc["accessors"][::3],doc["accessors"][2::3]):
+        offset=28+chunk+doc["bufferViews"][1]["byteOffset"]+idx["byteOffset"]
+        fmt="<HHH" if idx["componentType"]==5123 else "<III"
+        end=offset+idx["count"]//3*struct.calcsize(fmt)
+        inds=list(struct.iter_unpack(fmt,data[offset:end]))
+        assert all(len(set(t))==3 and max(t)<verts["count"] for t in inds)
+        assert len({tuple(sorted(t)) for t in inds})==len(inds)
+    run("luau",model,root/"bad.lua",ok=False)
+    assert not (root/"bad.lua").exists()
+    run("build",model,root/"game")
+    run("build",model,root/"game",ok=False)
+    assert (root/"game/Emberwatch.exe").read_bytes()==Path("out/player.exe").read_bytes()
+    model.write_text("watchtower 3 12 ffbbaa\nquest 9 45\n")
+    run("build",model,root/"variant")
+    assert (root/"variant/world.dat").read_text().split()[:4]==["12","3","9","45"]
+    for invalid in ["watchtower 0 1 111111","quest 1 20","watchtower 4 2 no","cone 1 1 1 1 1 1 1 5 ffffff"]:
+        model.write_text(invalid)
+        run("check",model,ok=False)
+    model.write_text("cone 0 0 0 0 1 0 1 12 aabbcc\ncylinder 0 0 0 1 0 1 .5 8 112233\n")
+    assert "56 triangles" in run("info",model)
+    print("PASS: GLB topology, deterministic generation, game packaging, validation")
+    model.write_text("lathe 0 0 0 32 bbaadd 1 0 .5 1 .75 2\n")
+    assert "192 triangles" in run("check",model)
+    run("glb",model,root/"lathe.glb")
+    assert "lathe" in run("agent")

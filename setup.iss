@@ -15,6 +15,8 @@ OutputDir=dist
 OutputBaseFilename=MIPUD-Setup-x64
 Compression=lzma2
 [Files]
+Source: "out\player.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "watchtower.mip"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "out\mipud.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "station.mip"; DestDir: "{app}"; Flags: onlyifdoesntexist uninsneveruninstall
 Source: "README.md"; DestDir: "{app}"

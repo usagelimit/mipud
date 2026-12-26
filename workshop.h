@@ -23,11 +23,14 @@ void home() {
          << cyan << "  TRANSFORM                      EXPORT\n" << reset
          << "  compact   Fold repeated rows   obj       Wavefront mesh\n"
          << "  expand    One row per box      luau      Roblox script\n\n"
-         << cyan << "  Try  " << reset << "mipud demo tower" << dim << "     |     " << reset
+         << "  play      Run Emberwatch       glb       Colored 3D mesh\n"
+         << "  build     Windows game         ascii     Text preview\n\n"
+         << cyan << "  Try  " << reset << "mipud demo watchtower" << dim << "     |     " << reset
          << "mipud help" << dim << " for syntax\n" << reset;
 }
 
 const char* sample(wstring key) {
+    if (key==L"watchtower") return "watchtower 2 42 327375\n";
     if (key==L"bridge") return
         "box plank -7 0 0 .92 .35 4 15 1 0 0\n"
         "box pier -6 -1.8 -1.4 .7 3.3 .7 4 4 0 0\n"
@@ -42,7 +45,7 @@ const char* sample(wstring key) {
         "box merlon -2.5 9 2.5 1 1 1 4 1.6666666666666667 0 0\n"
         "box stair 0 .25 6 2 .5 1 4 0 .5 -1\n";
     if (key==L"stairs") return "box step 0 0 0 4 .35 1 12 0 .35 1\n";
-    throw runtime_error("choose bridge, tower or stairs");
+    throw runtime_error("choose watchtower, bridge, tower or stairs");
 }
 
 array<double,3> center(const Box& b, int i) {

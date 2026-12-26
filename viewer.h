@@ -12,6 +12,8 @@ struct Camera {
 struct Window {
     const vector<Box>& scene;
     Camera cam;
+    forge::Mesh* mesh;
+    GLuint display=0;
     HDC dc{};
     HGLRC context{};
     POINT last{};
@@ -19,7 +21,7 @@ struct Window {
     double radius{},floorY{};
     bool grid=true;
 
-    explicit Window(const vector<Box>& boxes):scene(boxes) {
+    explicit Window(const vector<Box>& boxes,forge::Mesh* model):scene(boxes),mesh(model) {
         array<double,3> low{1e15,1e15,1e15}, high{-1e15,-1e15,-1e15};
         for(auto& b:scene) for(int i:{0,b.count-1}) {
             auto p=center(b,i);
@@ -28,11 +30,26 @@ struct Window {
                 high[j]=max(high[j],p[j]+b.size[j]/2);
             }
         }
+        if(mesh) {
+            for(auto& f:mesh->faces) for(auto p:{f.a,f.b,f.c}) {
+                int j=0;
+                for(double x:{p.x,p.y,p.z}) {
+                    low[j]=min(low[j],x);high[j]=max(high[j],x);++j;
+                }
+            }
+            grid=false;
+            cam={-21,10,1.24};
+        }
         for(int j=0;j<3;j++) {
             mid[j]=(low[j]+high[j])/2;
             radius=hypot(radius,(high[j]-low[j])/2);
         }
         if(radius<=0) throw runtime_error("model below coordinate precision");
+        if(mesh) {
+            auto norm=[&](forge::V p){return (p-forge::V{mid[0],mid[1],mid[2]})*(1./radius);};
+            for(auto& f:mesh->faces) {f.a=norm(f.a);f.b=norm(f.b);f.c=norm(f.c);}
+            forge::shade(*mesh);
+        }
         floorY=(low[1]-mid[1])/radius-.002;
     }
 
@@ -75,6 +92,22 @@ struct Window {
             }
             glEnd();
             glClear(GL_DEPTH_BUFFER_BIT);
+        }
+        if(mesh) {
+            if(!display) {
+                display=glGenLists(1);
+                glNewList(display,GL_COMPILE);
+                glBegin(GL_TRIANGLES);
+                for(auto& f:mesh->faces) {
+                    glColor3ub(GLubyte(f.color>>16),GLubyte(f.color>>8),GLubyte(f.color));
+                    for(auto v:{f.a,f.b,f.c}) glVertex3d(v.x,v.y,v.z);
+                }
+                glEnd();
+                glEndList();
+            }
+            glCallList(display);
+            SwapBuffers(dc);
+            return;
         }
         constexpr int faces[][4]={{0,2,3,1},{4,5,7,6},{0,1,5,4},{2,6,7,3},{0,4,6,2},{1,3,7,5}};
         constexpr GLubyte color[][3]={{82,125,159},{107,178,208},{49,79,109},
@@ -142,7 +175,7 @@ struct Window {
             break;
         case WM_KEYDOWN:
             if(wp==VK_ESCAPE) return DestroyWindow(h);
-            if(wp=='R') c=Camera{};
+            if(wp=='R') c=self->mesh?Camera{-21,10,1.24}:Camera{};
             if(wp=='G') self->grid=!self->grid;
             break;
         case WM_DESTROY:
@@ -157,9 +190,9 @@ struct Window {
     }
 };
 
-int show(const vector<Box>& scene,const fs::path& path) {
+int show(const vector<Box>& scene,const fs::path& path,forge::Mesh* mesh=nullptr) {
     SetProcessDPIAware();
-    Window view(scene);
+    Window view(scene,mesh);
     WNDCLASSW cls{};
     cls.style=CS_OWNDC|CS_HREDRAW|CS_VREDRAW;
     cls.lpfnWndProc=Window::proc;
