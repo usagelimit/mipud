@@ -49,3 +49,25 @@ with TemporaryDirectory() as tmp:
 version = Path("VERSION").read_text().strip()
 assert run("--version").strip() == "MIPUD " + version
 assert run().startswith("MIPUD " + version + "\n")
+
+with TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    for key in ["bridge","tower","stairs"]:
+        src = root / (key+".mip")
+        run("new",src,key)
+        run("new",src,key,ok=False)
+        assert run("preview",src)==run("demo",key)
+        assert "#" in run("preview",src)
+        assert run("info",src) in run("preview",src)
+        assert " x" in run("list",src)
+        flat = src.with_suffix(".flat")
+        small = src.with_suffix(".compact")
+        run("expand",src,flat)
+        run("compact",flat,small)
+        assert small.stat().st_size < flat.stat().st_size
+        for f in [src,flat,small]:
+            run("obj",f,str(f)+".obj")
+        assert len({Path(str(f)+".obj").read_bytes() for f in [src,flat,small]})==1
+    run("demo","unknown",ok=False)
+    assert "preview" in run("help")
+    print("PASS: workshop commands and OBJ round trips")

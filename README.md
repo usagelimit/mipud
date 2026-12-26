@@ -10,6 +10,19 @@ Open MIPUD Terminal after setup, or extract the portable ZIP and open CMD in tha
 
 Import OBJ in a 3D editor. The Luau output is a script that creates anchored Parts under a model in Workspace when run. Review in an empty Studio test place first. Studio compatibility and rendering have not been tested. Target precision and size limits may change geometry.
 
+## Model workshop
+
+    mipud demo tower
+    mipud new bridge.mip bridge
+    mipud preview bridge.mip
+    mipud info bridge.mip
+    mipud list bridge.mip
+    mipud expand bridge.mip rows.mip
+    mipud compact rows.mip folded.mip
+    mipud help
+
+Choose tower, bridge or stairs. Previews are coarse terminal projections and small details can disappear. Transform commands write a new geometry recipe without source comments or formatting. Compact groups consecutive matching boxes with exact linear offsets. File size can increase on short or irregular inputs. Keep the original.
+
 ## Agent quick reference
 
 Write only the recipe. One row per group, Y up, center position, positive full dimensions. Optional repeat count includes the first box. Last three numbers are offsets per copy. Use simple ASCII identifiers beginning with a letter. # begins a comment. Maximum 100000 boxes. Check once, fix the reported line if needed, export locally. Never read the expanded OBJ back into chat.

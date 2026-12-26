@@ -1,3 +1,5 @@
+#define NOMINMAX
+#include <windows.h>
 #include "out/version.h"
 #include <array>
 #include <fstream>
@@ -17,22 +19,47 @@ struct Box {
     int count = 1;
 };
 
+#include "workshop.h"
+
 int run(int argc, wchar_t** argv) {
     if (argc == 2 && wstring(argv[1]) == L"--version") {
         cout << "MIPUD " MIPUD_VERSION "\n";
         return 0;
     }
-    if (argc == 1) {
-        cout << "MIPUD " MIPUD_VERSION "\n";
-        cout << "mipud check|obj|luau file.mip [new-output]\n"
-                "box id x y z width height depth [count dx dy dz]\n";
+    if (argc==1) { home(); return 0; }
+    wstring mode=argv[1];
+    if(mode==L"help" || mode==L"--help") {
+        cout<<"mipud demo [bridge|tower|stairs]\n"
+              "mipud new model.mip [bridge|tower|stairs]\n"
+              "mipud check|info|list|preview model.mip\n"
+              "mipud compact|expand model.mip new.mip\n"
+              "mipud obj|luau model.mip new-output\n"
+              "mipud --version\n\n"
+              "box id x y z width height depth [count dx dy dz]\n"
+              "box step 0 0 0 4 .35 1 12 0 .35 1\n";
         return 0;
     }
-    wstring mode = argv[1];
-    if (!(mode == L"check" ? argc == 3 :
-        (mode == L"obj" || mode == L"luau") && argc == 4))
-        throw runtime_error("usage: mipud check file.mip | mipud obj|luau file.mip new-output");
-    ifstream in{fs::path(argv[2])};
+    if(mode==L"new" && (argc==3 || argc==4)) {
+        auto data=sample(argc==4?argv[3]:L"bridge");
+        ofstream file(fs::path{argv[2]},ios::out|ios::binary|ios::noreplace);
+        if(!file) throw runtime_error("need a new writable output path");
+        file<<data;
+        file.close();
+        if(!file) throw runtime_error("write failed");
+        cout<<"ok\n";
+        return 0;
+    }
+    bool demo=mode==L"demo";
+    bool inspectOnly=mode==L"info" || mode==L"preview" || mode==L"check" || mode==L"list";
+    bool rewrite=mode==L"compact" || mode==L"expand";
+    if(!(demo ? argc<=3 : inspectOnly ? argc==3 :
+        (rewrite || mode==L"obj" || mode==L"luau") && argc==4))
+        throw runtime_error("invalid command or arguments; run mipud help");
+    ifstream file;
+    istringstream example;
+    if(demo) example.str(sample(argc==3?argv[2]:L"tower"));
+    else file.open(fs::path(argv[2]));
+    istream& in=demo?static_cast<istream&>(example):static_cast<istream&>(file);
     if (!in) throw runtime_error("cannot read source");
     vector<Box> scene;
     int line = 0, total = 0;
@@ -67,10 +94,28 @@ int run(int argc, wchar_t** argv) {
         cout<<"ok "<<scene.size()<<" recipes "<<total<<" boxes\n";
         return 0;
     }
+    if(demo || mode==L"info" || mode==L"preview") {
+        inspect(scene,total,mode!=L"info");
+        return 0;
+    }
+    if(mode==L"list") {
+        for(auto& b:scene) cout<<b.id<<" x"<<b.count<<"\n";
+        return 0;
+    }
+    if(rewrite) for(auto& b:scene)
+        for(double x:center(b,b.count-1)) if(abs(x)>1e6)
+            throw runtime_error("expanded center exceeds recipe range");
     fs::path dest(argv[3]);
     ofstream out(dest, ios::out|ios::noreplace|ios::binary);
     if (!out) throw runtime_error("need a new writable output path");
     out<<setprecision(17);
+    if(rewrite) {
+        transformRows(scene,out,mode==L"compact");
+        out.close();
+        if(!out) throw runtime_error("write failed");
+        cout<<"ok "<<total<<" boxes\n";
+        return 0;
+    }
     int index=0;
     if (mode==L"luau") out<<"local m=Instance.new('Model')\nm.Name='MIPUD'\n";
     for (auto& b:scene) {
