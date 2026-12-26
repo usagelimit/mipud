@@ -71,3 +71,12 @@ with TemporaryDirectory() as tmp:
     run("demo","unknown",ok=False)
     assert "preview" in run("help")
     print("PASS: workshop commands and OBJ round trips")
+
+with TemporaryDirectory() as tmp:
+    base = Path(tmp) / "tower"
+    base.write_text("legacy file")
+    assert "tower.mip" in run("new",base)
+    assert base.read_text()=="legacy file"
+    assert run("preview",base)==run("demo","tower")
+    assert "Already exists" in run("new",base,ok=False)
+    assert run("preview",base.with_suffix(".mip"))==run("demo","tower")

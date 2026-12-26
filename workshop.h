@@ -91,8 +91,8 @@ void inspect(const vector<Box>& scene,int total,bool render) {
         char prev=0;
         for(char ch:row) {
             if(c.active && ch!=prev)
-                cout<<(ch=='#'?"\033[106m":ch=='+'?"\033[46m":ch==':'?"\033[44m":"\033[0m");
-            cout<<(c.active || !ch?' ':ch);
+                cout<<(ch=='#'?"\033[96m":ch=='+'?"\033[36m":ch==':'?"\033[94m":"\033[0m");
+            cout<<(!ch?' ':ch);
             prev=ch;
         }
         cout<<c.ink("\033[0m")<<"\n";

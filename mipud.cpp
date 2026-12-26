@@ -30,6 +30,7 @@ int run(int argc, wchar_t** argv) {
     wstring mode=argv[1];
     if(mode==L"help" || mode==L"--help") {
         cout<<"mipud demo [bridge|tower|stairs]\n"
+              "mipud new tower  (creates tower.mip)\n"
               "mipud new model.mip [bridge|tower|stairs]\n"
               "mipud check|info|list|preview model.mip\n"
               "mipud compact|expand model.mip new.mip\n"
@@ -40,13 +41,23 @@ int run(int argc, wchar_t** argv) {
         return 0;
     }
     if(mode==L"new" && (argc==3 || argc==4)) {
-        auto data=sample(argc==4?argv[3]:L"bridge");
-        ofstream file(fs::path{argv[2]},ios::out|ios::binary|ios::noreplace);
-        if(!file) throw runtime_error("need a new writable output path");
+        fs::path output(argv[2]);
+        auto key=output.stem().wstring();
+        if(argc==4) key=argv[3];
+        else if(key!=L"tower" && key!=L"stairs" && key!=L"bridge") key=L"bridge";
+        if(!output.has_extension()) output+=L".mip";
+        auto data=sample(key);
+        ofstream file(output,ios::out|ios::binary|ios::noreplace);
+        if(!file) {
+            if(fs::exists(output))
+                wcerr<<L"Already exists. Try mipud preview "<<output<<L"\n";
+            else wcerr<<L"Cannot create "<<output<<L"\n";
+            return 1;
+        }
         file<<data;
         file.close();
         if(!file) throw runtime_error("write failed");
-        cout<<"ok\n";
+        wcout<<L"Created "<<output<<L" ("<<key<<L")\nTry mipud preview "<<output<<L"\n";
         return 0;
     }
     bool demo=mode==L"demo";
@@ -58,7 +69,13 @@ int run(int argc, wchar_t** argv) {
     ifstream file;
     istringstream example;
     if(demo) example.str(sample(argc==3?argv[2]:L"tower"));
-    else file.open(fs::path(argv[2]));
+    else {
+        fs::path src(argv[2]);
+        auto recipe=src;
+        recipe+=L".mip";
+        if(!src.has_extension() && fs::exists(recipe)) src=recipe;
+        file.open(src);
+    }
     istream& in=demo?static_cast<istream&>(example):static_cast<istream&>(file);
     if (!in) throw runtime_error("cannot read source");
     vector<Box> scene;

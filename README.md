@@ -41,3 +41,7 @@ Station fixture: 1073 tokens for 61 explicit MIPUD rows vs 170 for 7 recipes inc
 Close running MIPUD commands. Download the newest MIPUD-Setup-x64.exe from Releases and run it under the same Windows account. Choose Update to replace an older version or Repair to reinstall the same version. No uninstall is needed. Start MIPUD Terminal and run `mipud --version`. Updates are manual. An old downloaded installer does not fetch new versions.
 
 Setup replaces the executable and README. Starting with 0.1.1 it keeps an existing station.mip and restores a missing one. Store personal work outside the installation folder. For portable use, extract into a fresh folder.
+
+### Short names
+
+Run `mipud new tower` then `mipud preview tower`. Short names add .mip on creation. Reads prefer the .mip file over an extensionless file. The names tower, stairs and bridge select matching templates unless you specify one explicitly. Other names default to bridge. Previews use visible text with optional foreground color.

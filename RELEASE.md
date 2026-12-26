@@ -1,1 +1,1 @@
-Windows x64 preview. Run mipud demo tower for a first look. New command dashboard, three model templates, terminal shading, model statistics and compact/expand commands. Existing check and export commands keep short responses. Box geometry only. Unsigned installer and portable ZIP.
+Windows x64 preview. CMD previews now use visible characters even when copied without color. Run mipud new tower to create tower.mip and mipud preview tower to inspect it. Existing files are preserved. Unsigned Windows builds.
