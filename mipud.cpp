@@ -1,3 +1,4 @@
+#include "out/version.h"
 #include <array>
 #include <fstream>
 #include <iostream>
@@ -17,7 +18,12 @@ struct Box {
 };
 
 int run(int argc, wchar_t** argv) {
+    if (argc == 2 && wstring(argv[1]) == L"--version") {
+        cout << "MIPUD " MIPUD_VERSION "\n";
+        return 0;
+    }
     if (argc == 1) {
+        cout << "MIPUD " MIPUD_VERSION "\n";
         cout << "mipud check|obj|luau file.mip [new-output]\n"
                 "box id x y z width height depth [count dx dy dz]\n";
         return 0;

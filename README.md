@@ -2,7 +2,7 @@
 
 Windows x64 developer preview. A tiny native compiler for repeated box geometry. [Downloads](https://github.com/usagelimit/mipud/releases) | [Roadmap](MIPUD-PLAN.md)
 
-Open MIPUD Terminal after setup, or extract the portable ZIP and open CMD in that folder. Use fresh output names. The terminal shortcut works from the installation folder. Setup does not modify global PATH.
+Open MIPUD Terminal after setup, or extract the portable ZIP and open CMD in that folder. Use fresh output names. The terminal shortcut works from the installation folder. Since 0.1.1 setup adds MIPUD to your user PATH. Close existing terminal windows and open CMD from Start to use mipud from any folder. The ZIP does not change PATH.
 
     mipud check station.mip
     mipud obj station.mip platform.obj
@@ -22,3 +22,9 @@ Write only the recipe. One row per group, Y up, center position, positive full d
 Run ./build.ps1 with PowerShell, Visual Studio C++ x64 tools, Python 3 and recent Inno Setup 6. Optional token test after building: install tiktoken and run python test.py --tokens.
 
 Station fixture: 1073 tokens for 61 explicit MIPUD rows vs 170 for 7 recipes including the comment. Both generate identical OBJ bytes. Check response is 8 tokens. Counts use o200k_base with LF newlines. This measures source and one status message only. Full agent cost, Claude consumption and comparisons with other engines remain unmeasured.
+
+## Update or repair
+
+Close running MIPUD commands. Download the newest MIPUD-Setup-x64.exe from Releases and run it under the same Windows account. Choose Update to replace an older version or Repair to reinstall the same version. No uninstall is needed. Start MIPUD Terminal and run `mipud --version`. Updates are manual. An old downloaded installer does not fetch new versions.
+
+Setup replaces the executable and README. Starting with 0.1.1 it keeps an existing station.mip and restores a missing one. Store personal work outside the installation folder. For portable use, extract into a fresh folder.

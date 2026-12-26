@@ -44,3 +44,8 @@ with TemporaryDirectory() as tmp:
         for label, text in [("expanded", "\n".join(rows)+"\n"), ("recipe",src.read_text()), ("check",summary)]:
             print(label,len(enc.encode(text)))
 
+
+# Version strings are shared by the CLI, installer and release tag.
+version = Path("VERSION").read_text().strip()
+assert run("--version").strip() == "MIPUD " + version
+assert run().startswith("MIPUD " + version + "\n")
