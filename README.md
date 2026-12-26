@@ -21,7 +21,7 @@ Import OBJ in a 3D editor. The Luau output is a script that creates anchored Par
     mipud compact rows.mip folded.mip
     mipud help
 
-Choose tower, bridge or stairs. Previews are coarse terminal projections and small details can disappear. Transform commands write a new geometry recipe without source comments or formatting. Compact groups consecutive matching boxes with exact linear offsets. File size can increase on short or irregular inputs. Keep the original.
+Choose tower, bridge or stairs. Preview opens a native Windows OpenGL window and holds the command until closed. Drag to orbit, scroll to zoom, right drag to pan. R resets the camera, G toggles the grid and Esc closes. For automation or text output use `mipud ascii bridge.mip`. Transform commands write a new geometry recipe without source comments or formatting. Compact groups consecutive matching boxes with exact linear offsets. File size can increase on short or irregular inputs. Keep the original.
 
 ## Agent quick reference
 
@@ -44,4 +44,4 @@ Setup replaces the executable and README. Starting with 0.1.1 it keeps an existi
 
 ### Short names
 
-Run `mipud new tower` then `mipud preview tower`. Short names add .mip on creation. Reads prefer the .mip file over an extensionless file. The names tower, stairs and bridge select matching templates unless you specify one explicitly. Other names default to bridge. Previews use visible text with optional foreground color.
+Run `mipud new tower` then `mipud preview tower`. Short names add .mip on creation. Reads prefer the .mip file over an extensionless file. The names tower, stairs and bridge select matching templates unless you specify one explicitly. Other names default to bridge. The demo and ascii commands use visible text with optional foreground color.

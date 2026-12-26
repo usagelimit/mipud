@@ -1,1 +1,1 @@
-Windows x64 preview. CMD previews now use visible characters even when copied without color. Run mipud new tower to create tower.mip and mipud preview tower to inspect it. Existing files are preserved. Unsigned Windows builds.
+Windows x64 preview. Run mipud preview tower to open your tower.mip in a native OpenGL window. Left drag orbits, scroll zooms, right drag pans, R resets, G toggles the grid and Esc closes. Use mipud ascii tower for terminal output. Unsigned installer and portable ZIP.

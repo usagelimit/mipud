@@ -20,6 +20,7 @@ struct Box {
 };
 
 #include "workshop.h"
+#include "viewer.h"
 
 int run(int argc, wchar_t** argv) {
     if (argc == 2 && wstring(argv[1]) == L"--version") {
@@ -32,7 +33,7 @@ int run(int argc, wchar_t** argv) {
         cout<<"mipud demo [bridge|tower|stairs]\n"
               "mipud new tower  (creates tower.mip)\n"
               "mipud new model.mip [bridge|tower|stairs]\n"
-              "mipud check|info|list|preview model.mip\n"
+              "mipud check|info|list|preview|ascii model.mip\n"
               "mipud compact|expand model.mip new.mip\n"
               "mipud obj|luau model.mip new-output\n"
               "mipud --version\n\n"
@@ -61,7 +62,7 @@ int run(int argc, wchar_t** argv) {
         return 0;
     }
     bool demo=mode==L"demo";
-    bool inspectOnly=mode==L"info" || mode==L"preview" || mode==L"check" || mode==L"list";
+    bool inspectOnly=mode==L"ascii" || mode==L"info" || mode==L"preview" || mode==L"check" || mode==L"list";
     bool rewrite=mode==L"compact" || mode==L"expand";
     if(!(demo ? argc<=3 : inspectOnly ? argc==3 :
         (rewrite || mode==L"obj" || mode==L"luau") && argc==4))
@@ -111,7 +112,8 @@ int run(int argc, wchar_t** argv) {
         cout<<"ok "<<scene.size()<<" recipes "<<total<<" boxes\n";
         return 0;
     }
-    if(demo || mode==L"info" || mode==L"preview") {
+    if(mode==L"preview") return viewer::show(scene,argv[2]);
+    if(demo || mode==L"info" || mode==L"ascii") {
         inspect(scene,total,mode!=L"info");
         return 0;
     }

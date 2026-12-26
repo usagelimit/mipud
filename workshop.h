@@ -19,7 +19,7 @@ void home() {
          << cyan << "  CREATE                         INSPECT\n" << reset
          << "  new       Start a model        check     Validate a recipe\n"
          << "  demo      Preview a sample     info      Size and geometry\n"
-         << "  preview   Render in CMD        list      Groups and copies\n\n"
+         << "  preview   Open 3D view         list      Groups and copies\n\n"
          << cyan << "  TRANSFORM                      EXPORT\n" << reset
          << "  compact   Fold repeated rows   obj       Wavefront mesh\n"
          << "  expand    One row per box      luau      Roblox script\n\n"
